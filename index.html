@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sitemap Builder</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e9eef2;--panel:#f8fafb;--ink:#13232e;--muted:#566876;--line:#b6c4ce;
+  --accent:#0b6e78;--on-accent:#ffffff;--soft:#dcebee;
+  --sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --display:"Bricolage Grotesque","Instrument Sans",system-ui,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e161c;--panel:#16212a;--ink:#e4edf2;--muted:#8fa3b0;--line:#33444f;
+    --accent:#4cc3cf;--on-accent:#06242a;--soft:#1b3138;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e161c;--panel:#16212a;--ink:#e4edf2;--muted:#8fa3b0;--line:#33444f;
+  --accent:#4cc3cf;--on-accent:#06242a;--soft:#1b3138;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans)}
+.wrap{max-width:1280px;margin:0 auto;padding:28px 20px 48px}
+h1{font:700 clamp(28px,4vw,40px)/1.1 var(--display);margin:0 0 6px;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:0 0 22px;max-width:60ch}
+.grid{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:18px;align-items:start}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+label{display:block;font-weight:600;margin:0 0 6px}
+textarea,input[type=text]{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px;font:14px/1.5 var(--mono)}
+textarea{min-height:360px;resize:vertical}
+input[type=text]{font-family:var(--sans);font-size:15px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button{font:600 14px var(--sans);border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:8px 12px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.hint{color:var(--muted);font-size:13px;margin:12px 0 0}
+.hint code{font-family:var(--mono);font-size:12px;background:var(--bg);padding:1px 4px;border-radius:3px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:-4px 0 14px;flex-wrap:wrap}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;padding:8px 12px;color:var(--muted)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+.stats{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-bottom:12px}
+.stats b{color:var(--ink)}
+.warn{background:var(--soft);border-left:3px solid var(--accent);padding:8px 12px;border-radius:4px;margin:0 0 12px;font-size:13px}
+.scroll{overflow-x:auto;max-width:100%}
+/* tree */
+.tree,.tree ul{list-style:none;margin:0;padding:0}
+.tree li{position:relative;display:flex;align-items:center}
+.tree ul{padding-left:26px;display:flex;flex-direction:column}
+.tree ul>li{padding:4px 0 4px 22px}
+.tree ul>li::before{content:"";position:absolute;left:0;top:50%;width:22px;border-top:1.5px solid var(--line)}
+.tree ul>li::after{content:"";position:absolute;left:0;top:0;bottom:0;border-left:1.5px solid var(--line)}
+.tree ul>li:first-child::after{top:50%}
+.tree ul>li:last-child::after{bottom:50%}
+.tree ul>li:only-child::after{display:none}
+.tree li>ul{position:relative}
+.tree li:has(>ul)>.n::after{content:"";position:absolute;right:-26px;top:50%;width:26px;border-top:1.5px solid var(--line)}
+.n{position:relative;white-space:nowrap;border:1.5px solid var(--line);border-radius:6px;padding:6px 10px;background:var(--panel);min-width:92px}
+.n b{display:block;font-weight:600}
+.n small{display:block;font:11.5px var(--mono);color:var(--muted)}
+.n.d0{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.n.d0 small{color:var(--bg);opacity:.7}
+.n.d1{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.n.d1 small{color:var(--on-accent);opacity:.8}
+.roots>li{padding:6px 0}
+/* tables / code */
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600}
+td.p{font-family:var(--mono);font-size:13px;word-break:break-all}
+pre{margin:0;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:12px;overflow:auto;font:13px/1.55 var(--mono);max-height:560px}
+.empty{color:var(--muted);padding:30px 0}
+.opts{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.opts label{display:flex;gap:6px;align-items:center;font-weight:500;margin:0}
+select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:14px var(--sans)}
+.scroll svg{display:block;margin:0 auto}
+.voice{display:flex;gap:10px;align-items:flex-start;margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:14px}
+.voice[hidden]{display:none}
+.dot{flex:none;width:10px;height:10px;margin-top:6px;border-radius:50%;background:var(--muted)}
+.rec .dot{background:#d23f3f}
+@media (prefers-reduced-motion:no-preference){.rec .dot{animation:pulse 1.2s ease-in-out infinite}}
+@keyframes pulse{50%{opacity:.3}}
+@media (prefers-reduced-motion:no-preference){button{transition:border-color .15s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Sitemap builder</h1>
+  <p class="sub">Type your pages as an outline. Get a Mermaid diagram, SVG, XML sitemap, URL list and Markdown.</p>
+  <div class="grid">
+    <section class="panel" aria-label="Input">
+      <label for="base">Website address</label>
+      <input type="text" id="base" placeholder="https://yoursite.com" autocomplete="off">
+      <label for="src" style="margin-top:14px">Pages</label>
+      <textarea id="src" spellcheck="false" placeholder="Home&#10;  About&#10;  Services&#10;    Service One&#10;    Service Two&#10;  Contact"></textarea>
+      <div class="opts">
+        <label>Diagram <select id="style"><option value="graph">Flowchart (graph TD)</option><option value="mindmap">Mindmap</option></select></label>
+        <label><input type="checkbox" id="xref"> Include cross-links</label>
+      </div>
+      <div class="row">
+        <button class="primary" id="ex">Load example</button>
+        <button id="clr">Clear</button>
+        <button id="mic" aria-pressed="false">Start voice</button>
+      </div>
+      <div class="opts">
+        <label>Voice language <select id="vlang"><option value="en-IN">English (India)</option><option value="en-US">English (US)</option><option value="en-GB">English (UK)</option><option value="ml-IN">Malayalam</option><option value="hi-IN">Hindi</option></select></label>
+      </div>
+      <div id="voice" class="voice" hidden><span class="dot"></span><span id="vtxt" aria-live="polite"></span></div>
+      <p class="hint">Voice: say a page name to add it beside the last one. Say <code>sub page Services</code> for a child, <code>up page Contact</code> to go one level up, <code>top level About</code>, <code>link Sell Your Car to Contact</code>, <code>undo</code> or <code>clear all</code>. Commands work in English. In other languages, page names are added as spoken.</p>
+      <p class="hint">Indent child pages with 2 spaces or a tab. Bullets (<code>-</code>, <code>*</code>, <code>1.</code>) and <code>#</code> headings also work. Add a custom URL with <code>Page name /my-slug</code>. A top page called Home becomes <code>/</code>. For cross-links, put <code>Page A -> Page B</code> on its own line and tick Include cross-links (flowchart only).</p>
+    </section>
+    <section class="panel" aria-label="Output">
+      <div class="tabs" role="tablist" id="tabs">
+        <button role="tab" data-t="diagram" aria-selected="true">Diagram</button>
+        <button role="tab" data-t="mmd" aria-selected="false">Mermaid</button>
+        <button role="tab" data-t="svg" aria-selected="false">SVG</button>
+        <button role="tab" data-t="xml" aria-selected="false">XML</button>
+        <button role="tab" data-t="md" aria-selected="false">Markdown</button>
+        <button role="tab" data-t="tree" aria-selected="false">Tree</button>
+        <button role="tab" data-t="urls" aria-selected="false">URL list</button>
+      </div>
+      <div id="stats" class="stats"></div>
+      <div id="notes"></div>
+      <div id="out"></div>
+      <div class="row" id="copyRow" hidden><button id="copy">Copy</button><span id="msg" class="hint" style="margin:8px 0 0" aria-live="polite"></span></div>
+    </section>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+(function(){
+var EXAMPLE="Home\n  Used Cars\n    Browse Inventory\n    Car Details\n    Sell Your Car\n  Workshop\n    Services\n    Book a Service\n    Get an Estimate\n  About Us /about\n  Contact\n\nBook a Service -> Get an Estimate\nSell Your Car -> Contact";
+var $=function(id){return document.getElementById(id)};
+var src=$("src"),base=$("base"),out=$("out"),tab="diagram",model=null,token=0,lastSvg="";
+
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function slugify(s){return s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/&/g," and ").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"page"}
+
+function parse(text){
+  var lines=text.replace(/\r/g,"").split("\n"),items=[],stack=[],prev=-1,linkPairs=[];
+  lines.forEach(function(raw){
+    if(!raw.trim())return;
+    if(/(->|→)/.test(raw)&&!/^\s*#/.test(raw)){var ch=raw.replace(/^\s*([-*•+]|\d+[.)])\s+/,"").split(/\s*(?:->|→)\s*/).map(function(s){return s.trim()}).filter(Boolean);for(var i=0;i<ch.length-1;i++)linkPairs.push([ch[i],ch[i+1]]);return}
+    var line=raw.replace(/\t/g,"  "),depth,name;
+    var h=line.match(/^\s*(#{1,6})\s+(.*)$/);
+    if(h){depth=h[1].length-1;name=h[2];}
+    else{
+      var indent=line.match(/^ */)[0].length;
+      while(stack.length&&stack[stack.length-1]>indent)stack.pop();
+      if(!stack.length||stack[stack.length-1]<indent)stack.push(indent);
+      depth=stack.length-1;
+      name=line.trim().replace(/^([-*•+]|\d+[.)])\s+/,"");
+    }
+    if(depth>prev+1)depth=prev+1;
+    if(depth<0)depth=0;
+    var seg=null,m=name.match(/\s+(\/[\w\-\/.]*)\s*$/);
+    if(m){seg=m[1].replace(/^\/+|\/+$/g,"");name=name.slice(0,m.index).trim();}
+    name=name.replace(/\s+#+\s*$/,"").trim();
+    if(!name)return;
+    items.push({name:name,seg:seg,depth:depth});
+    prev=depth;
+  });
+  var roots=[],path=[];
+  items.forEach(function(it){
+    var n={name:it.name,depth:it.depth,seg:it.seg,kids:[],path:""};
+    var parent=it.depth?path[it.depth-1]:null;
+    var home=!parent&&!roots.length&&/^(home|homepage|index|main)$/i.test(n.name)&&it.seg===null;
+    var seg=it.seg!==null?it.seg:slugify(n.name);
+    n.path=home?"":(parent?parent.path:"")+(seg===""&&!parent?"":"/"+seg);
+    n.home=home;
+    (parent?parent.kids:roots).push(n);
+    path[it.depth]=n;path.length=it.depth+1;
+  });
+  var flat=[];
+  (function walk(list){list.forEach(function(n){flat.push(n);walk(n.kids)})})(roots);
+  var byName={},links=[],missing=[];
+  flat.forEach(function(n){var k=n.name.toLowerCase();if(!byName[k])byName[k]=n});
+  linkPairs.forEach(function(p){var a=byName[p[0].toLowerCase()],b=byName[p[1].toLowerCase()];if(a&&b){if(a!==b)links.push([a,b])}else missing.push(p.join(" -> "))});
+  return {roots:roots,flat:flat,links:links,missing:missing};
+}
+
+function baseUrl(){var b=base.value.trim().replace(/\/+$/,"");return b||"https://yoursite.com"}
+function url(n){return baseUrl()+(n.path||"/")}
+function show(n){return n.path||"/"}
+
+function treeHtml(list,cls){
+  return '<ul class="'+(cls||"")+'">'+list.map(function(n){
+    return '<li><div class="n d'+Math.min(n.depth,2)+'"><b>'+esc(n.name)+'</b><small>'+esc(show(n))+'</small></div>'+(n.kids.length?treeHtml(n.kids):"")+'</li>';
+  }).join("")+'</ul>';
+}
+function mdText(list,lvl){
+  return list.map(function(n){return "  ".repeat(lvl)+"- ["+n.name+"]("+url(n)+")\n"+mdText(n.kids,lvl+1)}).join("");
+}
+function xmlText(flat){
+  var d=new Date().toISOString().slice(0,10);
+  var s='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n';
+  var seen={};
+  flat.forEach(function(n){
+    var u=url(n);if(seen[u])return;seen[u]=1;
+    var p=Math.max(0.3,1-n.depth*0.2).toFixed(1);
+    s+='  <url>\n    <loc>'+esc(u)+'</loc>\n    <lastmod>'+d+'</lastmod>\n    <priority>'+p+'</priority>\n  </url>\n';
+  });
+  return s+'</urlset>\n';
+}
+
+function mid(n){return "n"+model.flat.indexOf(n)}
+function q(s){return '"'+String(s).replace(/"/g,"#quot;")+'"'}
+function mermaidText(){
+  var s,roots=model.roots;
+  if($("style").value==="mindmap"){
+    s="mindmap\n";
+    var walk=function(n,l){s+="  ".repeat(l)+mid(n)+"["+q(n.name)+"]\n";n.kids.forEach(function(k){walk(k,l+1)})};
+    if(roots.length===1){s+="  "+mid(roots[0])+"(("+q(roots[0].name)+"))\n";roots[0].kids.forEach(function(k){walk(k,2)})}
+    else{s+='  root(("Site"))\n';roots.forEach(function(r){walk(r,2)})}
+    return s;
+  }
+  s="graph TD\n";
+  model.flat.forEach(function(n){s+="    "+mid(n)+"["+q(n.name)+"]\n"});
+  model.flat.forEach(function(n){n.kids.forEach(function(k){s+="    "+mid(n)+" --> "+mid(k)+"\n"})});
+  if($("xref").checked)model.links.forEach(function(l){s+="    "+mid(l[0])+" -.-> "+mid(l[1])+"\n"});
+  return s;
+}
+function crossMd(){return $("xref").checked&&model.links.length?"\n## Cross-links\n\n"+model.links.map(function(l){return "- "+l[0].name+" → "+l[1].name}).join("\n")+"\n":""}
+function textFor(){
+  if(tab==="xml")return xmlText(model.flat);
+  if(tab==="md")return mdText(model.roots,0)+crossMd();
+  if(tab==="svg")return lastSvg;
+  if(tab==="urls")return model.flat.map(url).join("\n");
+  return mermaidText();
+}
+function darkNow(){var r=document.documentElement.getAttribute("data-theme");return r?r==="dark":window.matchMedia("(prefers-color-scheme: dark)").matches}
+function renderSvg(forTab){
+  var my=++token;
+  var fail=function(msg){if(my===token&&tab===forTab)out.innerHTML='<p class="warn">'+esc(msg)+'</p>'};
+  if(typeof mermaid==="undefined"){fail("The diagram library did not load. Use the Mermaid tab and paste the code into mermaid.live.");return}
+  try{
+    mermaid.initialize({startOnLoad:false,theme:darkNow()?"dark":"default",securityLevel:"strict",flowchart:{htmlLabels:false}});
+    mermaid.render("mm"+my,mermaidText()).then(function(r){
+      if(my!==token)return;
+      lastSvg=r.svg;
+      if(tab!==forTab)return;
+      out.innerHTML=forTab==="svg"?'<pre>'+esc(r.svg)+'</pre>':'<div class="scroll">'+r.svg+'</div>';
+    }).catch(function(e){fail("Diagram error: "+(e&&e.message||e))});
+  }catch(e){fail(String(e))}
+}
+function render(){
+  model=parse(src.value);
+  var flat=model.flat,maxD=flat.reduce(function(m,n){return Math.max(m,n.depth)},0);
+  var seen={},dups=[];
+  flat.forEach(function(n){var k=n.path||"/";if(seen[k])dups.push(k);seen[k]=1});
+  $("stats").innerHTML=flat.length?'<span><b>'+flat.length+'</b> pages</span><span><b>'+(maxD+1)+'</b> levels</span><span><b>'+model.roots.length+'</b> top-level</span>'+(model.links.length?'<span><b>'+model.links.length+'</b> cross-links</span>':""):"";
+  var notes="";
+  if(maxD>=3)notes+='<p class="warn">Some pages sit 4 or more levels deep. Pages within 3 clicks of the home page are easier for visitors and search engines to reach.</p>';
+  if(dups.length)notes+='<p class="warn">Duplicate URLs: '+dups.map(esc).join(", ")+'. Rename one page or give it a custom slug.</p>';
+  if(model.missing.length&&$("xref").checked)notes+='<p class="warn">Cross-links skipped because a page name was not found: '+model.missing.map(esc).join("; ")+'.</p>';
+  $("notes").innerHTML=notes;
+  $("copyRow").hidden=!(flat.length&&tab!=="tree");
+  $("copy").textContent=tab==="diagram"?"Copy Mermaid code":"Copy";
+  if(!flat.length){out.innerHTML='<p class="empty">Add pages on the left to see your sitemap.</p>';return}
+  if(tab==="diagram"||tab==="svg"){out.innerHTML='<p class="empty">Drawing…</p>';renderSvg(tab)}
+  else if(tab==="mmd"){out.innerHTML='<pre>'+esc(mermaidText())+'</pre>'}
+  else if(tab==="tree"){out.innerHTML='<div class="scroll">'+treeHtml(model.roots,"tree roots")+'</div>'}
+  else if(tab==="urls"){
+    out.innerHTML='<div class="scroll"><table><thead><tr><th>Page</th><th>Level</th><th>URL</th></tr></thead><tbody>'+flat.map(function(n){
+      return '<tr><td>'+"&nbsp;&nbsp;".repeat(n.depth)+esc(n.name)+'</td><td>'+(n.depth+1)+'</td><td class="p">'+esc(url(n))+'</td></tr>'}).join("")+'</tbody></table></div>';
+  }
+  else if(tab==="xml"){out.innerHTML='<pre>'+esc(xmlText(flat))+'</pre>'}
+  else{out.innerHTML='<pre>'+esc(mdText(model.roots,0)+crossMd())+'</pre>'}
+  try{localStorage.setItem("sitemap-src",src.value);localStorage.setItem("sitemap-base",base.value)}catch(e){}
+}
+
+function copyText(){
+  var t=textFor();
+  var done=function(ok){$("msg").textContent=ok?"Copied":"Copy failed. Select the text and copy it manually.";setTimeout(function(){$("msg").textContent=""},2200)};
+  try{navigator.clipboard.writeText(t).then(function(){done(true)},function(){fallback(t,done)})}catch(e){fallback(t,done)}
+}
+function fallback(t,done){
+  var a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();
+  var ok=false;try{ok=document.execCommand("copy")}catch(e){}
+  document.body.removeChild(a);done(ok);
+}
+
+$("tabs").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-t]");if(!b)return;
+  tab=b.dataset.t;
+  Array.prototype.forEach.call($("tabs").children,function(x){x.setAttribute("aria-selected",x===b?"true":"false")});
+  render();
+});
+$("ex").onclick=function(){src.value=EXAMPLE;render()};
+$("clr").onclick=function(){src.value="";render();src.focus()};
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,live=false,mic=$("mic"),vbox=$("voice"),vtxt=$("vtxt");
+function vsay(msg,on){vbox.hidden=false;vbox.classList.toggle("rec",!!on);vtxt.textContent=msg}
+function setMic(){mic.textContent=live?"Stop listening":"Start voice";mic.setAttribute("aria-pressed",live?"true":"false");mic.classList.toggle("primary",live)}
+function tidy(s){s=s.trim().replace(/[.,!?;:]+$/,"").trim();return s.replace(/(^|\s)([a-z])/g,function(m,a,b){return a+b.toUpperCase()})}
+function addLine(name,mode){
+  var f=parse(src.value).flat,last=f.length?f[f.length-1].depth:0,d=last;
+  if(mode==="child"&&f.length)d=last+1;else if(mode==="up")d=Math.max(0,last-1);else if(mode==="top")d=0;
+  var v=src.value;if(v&&!/\n$/.test(v))v+="\n";
+  src.value=v+"  ".repeat(d)+name+"\n";render();src.scrollTop=src.scrollHeight;
+}
+function handleSpeech(raw){
+  var t=raw.trim().replace(/[.,!?;:]+$/,"").trim(),m;
+  if(!t)return;
+  if(/^(clear all|clear everything|start over)$/i.test(t)){src.value="";render();vsay("Cleared everything.",true);return}
+  if(/^(undo|delete last|remove last)( page)?$/i.test(t)){var ls=src.value.replace(/\s+$/,"").split("\n");ls.pop();src.value=ls.length?ls.join("\n")+"\n":"";render();vsay("Removed the last line.",true);return}
+  if((m=t.match(/^link (.+?) (?:to|with) (.+)$/i))){
+    $("xref").checked=true;var v=src.value;if(v&&!/\n$/.test(v))v+="\n";
+    src.value=v+tidy(m[1])+" -> "+tidy(m[2])+"\n";render();vsay("Linked "+tidy(m[1])+" to "+tidy(m[2])+".",true);return;
+  }
+  var mode="same",name=t;
+  if((m=t.match(/^(?:add )?(?:sub ?pages?|child(?: page)?|under|inside)\s+(.+)$/i))){mode="child";name=m[1]}
+  else if((m=t.match(/^(?:add )?top level(?: page)?\s+(.+)$/i))){mode="top";name=m[1]}
+  else if((m=t.match(/^(?:add )?(?:parent|up|back)(?: page)?\s+(.+)$/i))){mode="up";name=m[1]}
+  else if((m=t.match(/^(?:add |new |next )?page\s+(.+)$/i))){name=m[1]}
+  name=tidy(name);addLine(name,mode);vsay("Added: "+name,true);
+}
+function startVoice(){
+  if(!SR){vsay("Voice input is not supported in this browser. Try Chrome, Edge or Safari.",false);return}
+  rec=new SR();rec.continuous=true;rec.interimResults=true;rec.lang=$("vlang").value;
+  rec.onresult=function(e){
+    var interim="";
+    for(var i=e.resultIndex;i<e.results.length;i++){var r=e.results[i];if(r.isFinal)handleSpeech(r[0].transcript);else interim+=r[0].transcript}
+    if(interim)vsay("Hearing: "+interim,true);
+  };
+  rec.onerror=function(e){
+    if(e.error==="no-speech"||e.error==="aborted")return;
+    live=false;setMic();
+    vsay(e.error==="not-allowed"||e.error==="service-not-allowed"?"Microphone access is blocked. Allow the microphone for this page in your browser, or open the page in its own tab.":"Voice error: "+e.error+(e.error==="network"?". Speech recognition needs an internet connection.":""),false);
+  };
+  rec.onend=function(){if(live){try{rec.start()}catch(x){live=false;setMic()}}else setMic()};
+  try{rec.start();live=true;setMic();vsay("Listening. Say a page name.",true)}catch(x){vsay("Could not start the microphone.",false)}
+}
+function stopVoice(){live=false;if(rec){try{rec.stop()}catch(x){}}setMic();vsay("Stopped listening.",false)}
+mic.onclick=function(){if(live)stopVoice();else startVoice()};
+$("vlang").addEventListener("change",function(){if(live){stopVoice();startVoice()}});
+if(!SR)mic.title="Not supported in this browser";
+$("copy").onclick=copyText;
+src.addEventListener("input",render);
+base.addEventListener("input",render);
+$("style").addEventListener("change",render);
+$("xref").addEventListener("change",render);
+
+var saved="",sb="";
+try{saved=localStorage.getItem("sitemap-src")||"";sb=localStorage.getItem("sitemap-base")||""}catch(e){}
+src.value=saved||EXAMPLE;base.value=sb;
+render();
+})();
+</script>
+</body>
+</html>
